@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natively: AI interview copilot and meeting notes for macOS and Windows</title>
+<meta name="description" content="Natively is a desktop AI interview copilot and meeting note taker. It answers in an overlay hidden from screen shares, joins calls without a bot, and keeps your notes on your device. Free for personal use with your own API keys or a local Ollama model.">
+<link rel="icon" href="icon.png">
+<meta property="og:title" content="Natively: AI interview copilot and meeting notes for macOS and Windows">
+<meta property="og:description" content="Answers in an overlay hidden from screen shares. No bot joins your call. Runs on your own keys or a local model.">
+<meta property="og:image" content="icon.png">
+<style>
+  :root {
+    --bg: #080d17;
+    --panel: #0f1624;
+    --border: #1e2a3d;
+    --text: #e8eef8;
+    --muted: #93a3b8;
+    --accent: #22c55e;
+    --accent-dark: #16a34a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(8, 13, 23, 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -0.01em; text-decoration: none; }
+  .brand img { width: 24px; height: 24px; }
+  nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--text); }
+  .nav-cta {
+    color: var(--text) !important;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 14px;
+  }
+  @media (max-width: 620px) { nav a:not(.nav-cta) { display: none; } }
+
+  .hero { padding: 88px 0 56px; text-align: center; }
+  .eyebrow {
+    display: inline-block;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 14px;
+    color: var(--muted);
+    font-size: 13.5px;
+    margin-bottom: 26px;
+  }
+  h1 {
+    font-size: clamp(34px, 6vw, 58px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    margin: 0 auto 22px;
+    max-width: 820px;
+    font-weight: 700;
+  }
+  h1 em { color: var(--accent); font-style: normal; }
+  .lead { color: var(--muted); max-width: 660px; margin: 0 auto; font-size: clamp(17px, 2.2vw, 20px); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 32px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    text-decoration: none; font-weight: 600; font-size: 16px;
+    border-radius: 10px; padding: 12px 22px;
+    border: 1px solid var(--border);
+  }
+  .btn-primary { background: var(--accent); color: #04120a; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-secondary { background: var(--panel); color: var(--text); }
+  .btn-secondary:hover { border-color: #33465f; }
+  .platforms { color: var(--muted); font-size: 14px; margin-top: 16px; }
+
+  .shot { margin: -8px auto 0; padding: 0 0 72px; }
+  .shot img {
+    display: block; width: 100%; height: auto;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  }
+  .shot figcaption { text-align: center; color: var(--muted); font-size: 14px; margin-top: 14px; }
+
+  section { padding: 72px 0; border-top: 1px solid var(--border); }
+  h2 { font-size: clamp(26px, 3.4vw, 34px); letter-spacing: -0.025em; margin: 0 0 12px; font-weight: 700; }
+  .sub { color: var(--muted); margin: 0 0 36px; max-width: 640px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+  }
+  .card h3 { font-size: 18px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .card .tag {
+    display: inline-block; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px;
+  }
+
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 720px) { .plans { grid-template-columns: 1fr; } }
+  .plan { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+  .plan h3 { margin: 0 0 4px; font-size: 18px; }
+  .price { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 6px 0 10px; }
+  .price span { font-size: 15px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+  .plan p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .fine { color: var(--muted); font-size: 14px; margin-top: 22px; }
+
+  .download { text-align: center; }
+  .download .buttons { margin-top: 28px; }
+  .download .fine { margin-top: 18px; }
+
+  footer { border-top: 1px solid var(--border); padding: 34px 0 48px; color: var(--muted); font-size: 14px; }
+  footer p { margin: 0 0 10px; max-width: 760px; }
+  footer a { color: #b9c7da; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#">
+      <img src="mark-white.svg" alt="">
+      Natively
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#download">Download</a>
+      <a class="nav-cta" href="https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="eyebrow">macOS and Windows &middot; free for personal use with your own keys</div>
+    <h1>An AI interview copilot that <em>stays out of your screen share</em>.</h1>
+    <p class="lead">
+      Natively listens to your interview or meeting, drafts the answer in an overlay that screen shares do not capture, and writes the notes when the call ends. No bot joins the call, and your transcripts stay on your computer.
+    </p>
+    <div class="buttons">
+      <a class="btn btn-primary" href="https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/releases/download/v3.3.1/Natively-3.3.1-arm64.dmg">Download for macOS</a>
+      <a class="btn btn-secondary" href="https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/releases/download/v3.3.1/Natively-Setup-3.3.1.exe">Download for Windows</a>
+      <a class="btn btn-secondary" href="https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant" target="_blank" rel="noopener">View source</a>
+    </div>
+    <p class="platforms">Version 3.3.1 &middot; Apple Silicon, Intel Mac, Windows 10/11</p>
+  </div>
+
+  <figure class="wrap shot">
+    <img src="demo.gif" alt="Natively answering a coding interview question in an overlay">
+    <figcaption>A coding interview: Command H takes a screenshot of the problem, Command Enter shows the approach and the code.</figcaption>
+  </figure>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>What it does</h2>
+      <p class="sub">Natively works as an interview copilot during a call and as a note taker after it.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Answers during the call</h3>
+          <p>Hear the question, answer in your ear and on screen. The overlay stays hidden from screen shares and recordings on macOS and Windows.</p>
+        </div>
+        <div class="card">
+          <h3>Notes without a bot</h3>
+          <p>Natively captures your system audio instead of joining the call, so Zoom, Google Meet and Teams show no extra attendee. Afterwards it writes a summary, action items and a follow-up email.</p>
+        </div>
+        <div class="card">
+          <h3>Visual answers</h3>
+          <p>New in 3.3. When a question is about system design, Natively draws the diagram in the overlay while you talk.</p>
+        </div>
+        <div class="card">
+          <h3>Your choice of model</h3>
+          <p>Use API keys from OpenAI, Gemini, Groq, DeepSeek and other providers, run a local model through Ollama, or let the hosted Natively API handle it. With your own keys or a local model, the app is free for personal use.</p>
+        </div>
+        <div class="card">
+          <h3>Connectors <span class="tag">Pro</span></h3>
+          <p>Send notes to Gmail, Slack, Notion, Zapier, HubSpot, Salesforce, Attio, Affinity and Pipedrive. A local MCP server lets your own tools read your meetings.</p>
+        </div>
+        <div class="card">
+          <h3>Context about you <span class="tag">Pro</span></h3>
+          <p>Your r&eacute;sum&eacute;, the job description, your GitHub projects, company research and long-term memory feed the answers. New in 3.3: answers can reference your own repositories.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <h2>What it costs</h2>
+      <p class="sub">The app itself is free for personal, educational and non-commercial use. You only pay for the AI you choose.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Your own keys or Ollama</h3>
+          <p class="price">$0 <span>for personal use</span></p>
+          <p>Your AI provider bills you for what you use. A local model through Ollama costs nothing.</p>
+        </div>
+        <div class="plan">
+          <h3>Free trial</h3>
+          <p class="price">30 minutes <span>no card, no key</span></p>
+          <p>Starts on its own at your first meeting and runs on Natively's AI and transcription.</p>
+        </div>
+        <div class="plan">
+          <h3>Natively Pro</h3>
+          <p class="price">$30<span>/year</span> or $60<span> once</span></p>
+          <p>R&eacute;sum&eacute; and job-description context, company research, connectors and long-term memory, on any setup.</p>
+        </div>
+        <div class="plan">
+          <h3>Natively API</h3>
+          <p class="price">from $8<span>/month</span></p>
+          <p>AI, live transcription and web search on one key. One-time Light packs from $5 cover 2 hours within 2 days.</p>
+        </div>
+      </div>
+      <p class="fine">Prices are from the project's README and pricing page, read 19 December 2026. <a href="https://heynatively.com/pricing" target="_blank" rel="noopener">Check the current prices</a>.</p>
+    </div>
+  </section>
+
+  <section id="download" class="download">
+    <div class="wrap">
+      <h2>Get it</h2>
+      <p class="sub" style="margin-left:auto;margin-right:auto;">Install Natively on your own computer. It needs about 680&nbsp;MB on macOS and 850&nbsp;MB on Windows.</p>
+      <div class="buttons">
+        <a class="btn btn-primary" href="https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/releases/download/v3.3.1/Natively-3.3.1-arm64.dmg">macOS (Apple Silicon)</a>
+        <a class="btn btn-secondary" href="https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/releases/download/v3.3.1/Natively-3.3.1-x64.zip">macOS (Intel)</a>
+        <a class="btn btn-secondary" href="https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/releases/download/v3.3.1/Natively-Setup-3.3.1.exe">Windows 10/11</a>
+      </div>
+      <p class="fine">All builds and checksums are on the <a href="https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/releases/latest" target="_blank" rel="noopener">GitHub releases page</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>This is an unofficial page about Natively, built from the project's public README and releases. Natively is made by Natively AI Private Limited. The official site is <a href="https://heynatively.com" target="_blank" rel="noopener">heynatively.com</a>, and the official source is <a href="https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant" target="_blank" rel="noopener">github.com/Natively-AI-assistant/natively-cluely-ai-assistant</a>.</p>
+    <p>The code is source-available under the <a href="https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/blob/main/LICENSE" target="_blank" rel="noopener">Natively Personal Use Source License v1.0</a>: free for personal, educational, research and non-commercial use. Commercial use and hosting it as a service need written permission from Natively AI Private Limited.</p>
+  </div>
+</footer>
+
+</body>
+</html>
